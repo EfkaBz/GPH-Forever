@@ -1,0 +1,48 @@
+## Interface: 11508, 11509, 11601, 16001
+## Title: GPH (Forever)
+## Notes: Gold per hour: looted gold and items valued at vendor and Auctionator prices, live GPH and forecasts
+## Title-frFR: GPH (Forever)
+## Notes-frFR: Or par heure : or et objets ramassés estimés au prix marchand et au prix Auctionator, GPH en direct et prévisions
+## Notes-deDE: Gold pro Stunde: erbeutetes Gold und Gegenstände zu Händler- und Auctionator-Preisen, GPH live und Prognosen
+## Notes-esES: Oro por hora: oro y objetos despojados valorados a precio de vendedor y de Auctionator, GPH en directo y previsiones
+## Notes-esMX: Oro por hora: oro y objetos despojados valorados a precio de vendedor y de Auctionator, GPH en directo y previsiones
+## Notes-itIT: Oro all'ora: oro e oggetti raccolti valutati a prezzo del mercante e di Auctionator, GPH in tempo reale e previsioni
+## Notes-ptBR: Ouro por hora: ouro e itens saqueados avaliados pelo preço do vendedor e do Auctionator, GPH ao vivo e previsões
+## Notes-ruRU: Золото в час: добытое золото и предметы по ценам торговца и Auctionator, GPH в реальном времени и прогнозы
+## Notes-koKR: 시간당 골드: 획득한 골드와 아이템을 상점 및 Auctionator 가격으로 평가, 실시간 GPH와 예측
+## Notes-zhCN: 每小时金币：按商人和 Auctionator 价格估算拾取的金币和物品，实时 GPH 和预测
+## Notes-zhTW: 每小時金幣：以商人和 Auctionator 價格估算拾取的金幣和物品，即時 GPH 和預測
+## Author: Daeler
+## Version: 1.0.0
+## IconTexture: Interface\AddOns\GPH_Forever\adds\icon
+## X-Category: Auction/Economy
+## Category: Daeler Addons
+## OptionalDeps: Auctionator
+## SavedVariables: GPHForeverDB
+## SavedVariablesPerCharacter: GPHForeverCharDB
+
+Locales\Locales.lua
+Locales\frFR.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\itIT.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Core.lua
+Disenchant.lua
+Dungeons.lua
+Boxes.lua
+Skin.lua
+UI.lua
+HistoryDetail.lua
+Pages.lua
+Graph.lua
+Lockbox.lua
+Mini.lua
+Minimap.lua
+Pickpocket.lua
+Version.lua
+Settings.lua
