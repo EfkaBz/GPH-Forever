@@ -548,6 +548,13 @@ function ns.InitUI()
   -- language menu in the title strip, left of the close cross
   main.lang = S.LanguageButton(main)
   main.lang:SetPoint("RIGHT", main.close, "LEFT", -2, 0)
+  -- (above the template's border and title strip, drawn high up: level of the close cross)
+  local level = main.close:GetFrameLevel()
+  for _, f in ipairs({ main.NineSlice, main.TitleContainer }) do
+    if f and f.GetFrameLevel then level = math.max(level, f:GetFrameLevel()) end
+  end
+  main.lang:SetFrameStrata(main.close:GetFrameStrata())
+  main.lang:SetFrameLevel(level + 2)
   main.dragStrip:SetPoint("TOPRIGHT", -(32 + main.lang:GetWidth()), 0)
 
   -- tabs in the row under the title
