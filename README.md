@@ -13,6 +13,17 @@
   <a href="#english">English</a> · <a href="#français">Français</a>
 </p>
 
+<p align="center">
+  <img src="screenshots/gph_animated.gif" alt="GPH Forever" width="864">
+</p>
+
+<p align="center">
+  <img src="screenshots/02_history.jpg" alt="History" width="49%">
+  <img src="screenshots/03_summary.jpg" alt="Summary" width="49%">
+  <img src="screenshots/04_graph.jpg" alt="Graph" width="49%">
+  <img src="screenshots/05_mini_window.jpg" alt="Mini window" width="49%">
+</p>
+
 ## English
 
 GPH Forever counts the gold and the items you loot while you farm, prices every item at the vendor and at the auction house (from Auctionator's scans), and tells you how much you really earn per hour. Only play time counts: time logged out, paused or AFK is left out.
