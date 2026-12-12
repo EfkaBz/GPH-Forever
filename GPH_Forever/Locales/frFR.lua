@@ -2,6 +2,8 @@
 local _, ns = ...
 local L = ns.LOCALES.frFR
 
+L.TITLE = "GPH (Forever)"
+
 L.START = "Démarrer"
 L.WAITING_START = "pas démarrée"
 L.SESSION_STARTED = "Session démarrée."

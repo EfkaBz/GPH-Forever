@@ -188,7 +188,7 @@ function ns.StartSession()
   s.secs = 0
   since = nil
   syncClock()
-  ns.Print(L.SESSION_STARTED)
+  ns.Print(ns.R("SESSION_STARTED"))
   ns.Refresh()
 end
 
@@ -418,7 +418,7 @@ function ns.Reset(silent)
   ns.char.session.paused, ns.char.session.waiting = true, true
   since = nil
   syncClock()
-  if not silent then ns.Print(L.RESET_DONE) end
+  if not silent then ns.Print(ns.R("RESET_DONE")) end
   ns.Refresh()
 end
 
@@ -557,7 +557,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
       pcall(Auctionator.API.v1.RegisterForDBUpdate, CALLER, function() ns.Refresh() end)
     end
     ns.WatchAuctionator()
-    ns.Print(L.LOADED)
+    ns.Print(ns.R("LOADED"))
   elseif event == "PLAYER_ENTERING_WORLD" then
     local login, reload = ...
     if login and not reload and ns.db.newOnLogin then ns.Reset(true) end

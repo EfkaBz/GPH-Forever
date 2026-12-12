@@ -31,7 +31,7 @@ local warned = false
 local function warn(v)
   if warned then return end
   warned = true
-  ns.Print(L.NEW_VERSION:format(v, ns.VERSION))
+  ns.Print(ns.R("NEW_VERSION"):format(v, ns.VERSION))
 end
 
 local lastSent, replied = {}, {}
@@ -69,7 +69,7 @@ function ns.VersionCommand(arg)
     ns.db.noVersionCheck = arg == "off" or nil
     if arg == "on" then broadcast() end
   end
-  ns.Print(L.VERSION_STATE:format(ns.VERSION, enabled() and L.ON or L.OFF))
+  ns.Print(ns.R("VERSION_STATE"):format(ns.VERSION, enabled() and ns.R("ON") or ns.R("OFF")))
 end
 
 function ns.InitVersion()

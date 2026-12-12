@@ -60,7 +60,7 @@ local function rowTooltip(row)
       GameTooltip:AddDoubleLine(L.TIP_GAIN, "+" .. ns.Coins((e.best - others[1]) * e.n), 0.7, 0.7, 0.7, 0.4, 1, 0.4)
     end
   end
-  GameTooltip:Show()
+  S.ShowTip()
 end
 
 -- cols: x of the right edge of each price column, from the row's right edge (negative)
@@ -399,7 +399,7 @@ local function paintHistory()
         end
         GameTooltip:AddLine(" ")
         GameTooltip:AddLine(L.HIST_CLICK, 0.5, 0.8, 1)
-        GameTooltip:Show()
+        S.ShowTip()
       end)
       row:SetScript("OnLeave", function() GameTooltip:Hide() end)
       row:SetScript("OnMouseUp", function(self, button)
@@ -596,12 +596,12 @@ function ns.InitUI()
   mini:SetPoint("BOTTOMRIGHT", -12, 9)
 
   StaticPopupDialogs["GPH_FOREVER_RESET"] = {
-    text = L.CONFIRM_RESET, button1 = YES, button2 = NO,
+    text = ns.R("CONFIRM_RESET"), button1 = YES, button2 = NO,
     OnAccept = function() ns.Reset() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
   }
   StaticPopupDialogs["GPH_FOREVER_CLEAR_DUNGEONS"] = {
-    text = L.CONFIRM_CLEAR_DUNGEONS, button1 = YES, button2 = NO,
+    text = ns.R("CONFIRM_CLEAR_DUNGEONS"), button1 = YES, button2 = NO,
     OnAccept = function() ns.ClearDungeons() end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
   }

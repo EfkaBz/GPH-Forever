@@ -252,6 +252,37 @@ local function fontIn(template, path)
 end
 function S.Font(template) return fontIn(template, ns.FONT) end
 
+-- shows the game tooltip; its lines take the chosen language's font when the game's can't write
+-- it, and get their own font back when the tooltip is cleared or hidden
+local tipFonts = {}
+local function restoreTip()
+  for fs, f in pairs(tipFonts) do fs:SetFontObject(f) end
+  wipe(tipFonts)
+end
+function S.ShowTip(tip)
+  tip = tip or GameTooltip
+  tip:Show()
+  local name = tip:GetName()
+  if not (ns.FONT and name) then return end
+  if not tip.gphTipHooked then
+    tip.gphTipHooked = true
+    tip:HookScript("OnHide", restoreTip)
+    if tip:HasScript("OnTooltipCleared") then tip:HookScript("OnTooltipCleared", restoreTip) end
+  end
+  for i = 1, tip:NumLines() do
+    for _, side in ipairs({ "Left", "Right" }) do
+      local fs = _G[name .. "Text" .. side .. i]
+      if fs then
+        local obj = fs:GetFontObject()
+        if obj and not tipFonts[fs] then tipFonts[fs] = obj end
+        local _, size, flags = fs:GetFont()
+        fs:SetFont(ns.FONT, size or 12, flags or "")
+      end
+    end
+  end
+  tip:Show() -- re-measures the lines in the new font
+end
+
 -- widgets ------------------------------------------------------------------
 function S.Text(parent, template, justify)
   local fs = parent:CreateFontString(nil, "OVERLAY")
@@ -386,10 +417,7 @@ end
 
 -- a text the game's own fonts can write (popup, menu title, tooltip): in the client's language
 -- when the chosen one needs another alphabet
-local function readable(k)
-  if not ns.FONT then return ns.L[k] end
-  return ns.LOCALES[ns.ClientLang()][k] or ns.LOCALES.enUS[k] or k
-end
+local function readable(k) return ns.R(k) end
 
 local function pickLanguage(value)
   if (ns.db.lang or "auto") == value then return end

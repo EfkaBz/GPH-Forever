@@ -56,7 +56,7 @@ function ns.InitMini()
 
   -- reset the dungeons (alone or as group leader, from outside: the game says if it can't)
   StaticPopupDialogs["GPH_FOREVER_RESET_INST"] = {
-    text = L.CONFIRM_RESET_INST, button1 = YES, button2 = NO,
+    text = ns.R("CONFIRM_RESET_INST"), button1 = YES, button2 = NO,
     OnAccept = function() if ResetInstances then ResetInstances() end end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
   }
@@ -68,7 +68,7 @@ function ns.InitMini()
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:AddLine(L.RESET_INST, 1, 0.82, 0)
     GameTooltip:AddLine(L.RESET_INST_TIP, 1, 1, 1, true)
-    GameTooltip:Show()
+    S.ShowTip()
   end)
   reset:HookScript("OnLeave", function() GameTooltip:Hide() end)
 
@@ -130,7 +130,7 @@ function ns.InitMini()
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:AddLine(L.START, 1, 0.82, 0)
     GameTooltip:AddLine(L.START_TIP, 1, 1, 1, true)
-    GameTooltip:Show()
+    S.ShowTip()
   end)
   mini.pause:HookScript("OnLeave", function() GameTooltip:Hide() end)
   -- a glow on the Start button while the session waits

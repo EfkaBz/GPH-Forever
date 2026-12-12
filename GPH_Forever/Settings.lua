@@ -21,7 +21,7 @@ function ns.InitCompartment()
       GameTooltip:AddDoubleLine(L.TOTAL, ns.Coins(st.total, true), 1, 1, 1, 1, 1, 1)
       GameTooltip:AddLine(" ")
       GameTooltip:AddLine(L.MM_CLICK, 0.7, 0.7, 0.7)
-      GameTooltip:Show()
+      S.ShowTip()
     end,
     funcOnLeave = function() GameTooltip:Hide() end,
   })

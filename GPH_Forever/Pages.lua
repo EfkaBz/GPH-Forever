@@ -148,7 +148,7 @@ local function runTooltip(row)
         ns.Coins(f.total, true) .. (f.gph and ("  |cffa0a0a0" .. ns.Coins(f.gph, true) .. "/h|r") or ""), 0.8, 0.8, 0.8, 1, 1, 1)
     end
   end
-  GameTooltip:Show()
+  S.ShowTip()
 end
 
 local function buildDungeons(page)

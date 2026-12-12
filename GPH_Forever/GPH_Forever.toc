@@ -13,7 +13,7 @@
 ## Notes-zhCN: 每小时金币：按商人和 Auctionator 价格估算拾取的金币和物品，实时 GPH 和预测
 ## Notes-zhTW: 每小時金幣：以商人和 Auctionator 價格估算拾取的金幣和物品，即時 GPH 和預測
 ## Author: Daeler
-## Version: 1.0.0
+## Version: 1.1.0
 ## IconTexture: Interface\AddOns\GPH_Forever\adds\icon
 ## X-Category: Auction/Economy
 ## Category: Daeler Addons

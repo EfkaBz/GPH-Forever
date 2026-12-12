@@ -158,7 +158,7 @@ function ns.InitLockButton(mini)
       GameTooltip:AddLine(L.LOCK_TIP_LEFT:format(nOpen, nDel), 0.7, 0.7, 0.7)
     end
     if InCombatLockdown() then GameTooltip:AddLine(L.LOCK_TIP_COMBAT, 1, 0.3, 0.3) end
-    GameTooltip:Show()
+    S.ShowTip()
   end)
   btn:HookScript("OnLeave", function() GameTooltip:Hide() end)
   btn:Hide()

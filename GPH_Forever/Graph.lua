@@ -663,7 +663,7 @@ function ns.CreateMiniGraph(parent, height, opts)
       GameTooltip:AddDoubleLine(L.GRAPH_MODE_GPH, ns.Coins(p.v, true), 1, 1, 1, 1, 1, 1)
       GameTooltip:AddLine(L.GRAPH_TIP_GPH:format(ns.db.rateWindow), 0.6, 0.6, 0.6)
       if not opts.noClick then GameTooltip:AddLine(L.MINI_GRAPH_CLICK, 0.5, 0.8, 1) end
-      GameTooltip:Show()
+      S.ShowTip()
     end
   end)
   f:SetScript("OnLeave", function(self) self.tipAt = nil; hover:Hide(); GameTooltip:Hide() end)

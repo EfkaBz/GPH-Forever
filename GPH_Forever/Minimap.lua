@@ -1,6 +1,6 @@
 -- GPH (Forever): minimap button, the game's own look: the round gold border, nothing else
 local _, ns = ...
-local L = ns.L
+local L, S = ns.L, ns.Skin
 
 local btn
 
@@ -65,7 +65,7 @@ function ns.InitMinimap()
     GameTooltip:AddLine(L.MM_LEFT, 0.7, 0.7, 0.7)
     GameTooltip:AddLine(L.MM_RIGHT, 0.7, 0.7, 0.7)
     GameTooltip:AddLine(L.MM_DRAG, 0.7, 0.7, 0.7)
-    GameTooltip:Show()
+    S.ShowTip()
   end)
   btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 

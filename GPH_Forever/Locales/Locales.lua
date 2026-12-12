@@ -51,6 +51,13 @@ end
 local en = ns.LOCALES.enUS
 ns.L = setmetatable({}, { __index = function(_, k) return ns.LOCALES[ns.LANG][k] or en[k] or k end })
 
+-- a text shown in the game's own fonts (chat, popups): in the client's language when the chosen
+-- one needs another alphabet, which those fonts can't write
+function ns.R(k)
+  if not ns.FONT then return ns.L[k] end
+  return ns.LOCALES[ns.ClientLang()][k] or en[k] or k
+end
+
 local L = en
 
 -- English ------------------------------------------------------------------
