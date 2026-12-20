@@ -82,11 +82,14 @@ function ns.InitMini()
   mini.hourL, mini.hour = pair(mini, y, ""); y = y - 14
   mini.sessL, mini.sess = pair(mini, y, ""); y = y - 18
 
+  -- the gold goal (when there's one): a line and a thin bar, the rest moves down under it
+  mini.goalL, mini.goal = pair(mini, y + 4, "")
+  mini.goalBar = ns.CreateGoalBar(mini, 6)
+  mini.goalBar:SetPoint("TOPLEFT", 10, y - 10)
+  mini.goalBar:SetPoint("TOPRIGHT", -10, y - 10)
+
   -- the GPH curve (optional): the loot list moves down under it
-  mini.graphTop = y + 2
   mini.graph = ns.CreateMiniGraph(mini, GRAPH_H)
-  mini.graph:SetPoint("TOPLEFT", 6, mini.graphTop)
-  mini.graph:SetPoint("TOPRIGHT", -6, mini.graphTop)
   mini.baseTop = y
 
   -- loot list
@@ -207,6 +210,22 @@ function ns.PaintMini()
 
   -- the curve, then the list under it
   local y = mini.baseTop
+  local g = ns.GoalStats(st)
+  mini.goalL:SetShown(g ~= nil)
+  mini.goal:SetShown(g ~= nil)
+  mini.goalBar:SetShown(g ~= nil)
+  if g then
+    mini.goalL:SetText(L.GOAL_SHORT:format(ns.Coins(g.goal, true, 10)))
+    mini.goal:SetText(("%d%%  -  "):format(math.floor(math.min(1, g.money / g.goal) * 100)) .. ns.GoalTime(g))
+    mini.goalBar:Set(g)
+    y = y - 22
+  end
+  if mini.graphY ~= y then
+    mini.graphY = y
+    mini.graph:ClearAllPoints()
+    mini.graph:SetPoint("TOPLEFT", 6, y + 2)
+    mini.graph:SetPoint("TOPRIGHT", -6, y + 2)
+  end
   if ns.db.miniGraph then
     mini.graph:Show()
     mini.graph:Paint()

@@ -151,56 +151,214 @@ ns.ScrolledPage = scrolled
 ns.Line = function(...) return line(...) end
 ns.SectionAt = function(...) return section(...) end
 
+-- the summary is a pile of blocks (one per section): some change height with their rows, so the
+-- pile is laid out again at each paint
+local blocks = {}
+local function block(page, title)
+  local b = CreateFrame("Frame", nil, page)
+  b:SetHeight(1)
+  section(b, 0, title)
+  b.y = -26
+  function b:Line(label, step)
+    local l, v = line(self, self.y, label)
+    self.y = self.y - (step or 20)
+    self:SetHeight(-self.y)
+    return l, v
+  end
+  blocks[#blocks + 1] = b
+  return b
+end
+local function layBlocks()
+  local y = 6
+  for _, b in ipairs(blocks) do
+    if b.at ~= y then
+      b.at = y
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", 0, -y)
+      b:SetPoint("TOPRIGHT", 0, -y)
+    end
+    y = y + b:GetHeight() + 10
+  end
+  summary.root:SetHeight(y)
+end
+
+-- rows of figures in a block: name, share (with a bar behind), value[, GPH]
+local FIG_COLS = { -250, -120, -12 }
+local function figureRow(b, i, values, share)
+  b.rows = b.rows or {}
+  local r = b.rows[i]
+  if not r then
+    r = CreateFrame("Frame", nil, b)
+    r:SetHeight(18)
+    r:SetPoint("TOPLEFT", 0, b.y - (i - 1) * 18)
+    r:SetPoint("RIGHT", b, "RIGHT")
+    r.bar = r:CreateTexture(nil, "BACKGROUND")
+    r.bar:SetPoint("TOPLEFT", 6, -1)
+    r.bar:SetPoint("BOTTOMLEFT", 6, 1)
+    r.bar:SetColorTexture(1, 0.82, 0, 0.13)
+    r.name = S.Text(r, "GameFontHighlight")
+    r.name:SetPoint("LEFT", 12, 0)
+    r.cells = {}
+    for c, x in ipairs(FIG_COLS) do
+      r.cells[c] = S.Text(r, "GameFontHighlight", "RIGHT")
+      r.cells[c]:SetPoint("RIGHT", x, 0)
+    end
+    b.rows[i] = r
+  end
+  r.name:SetText(values[1])
+  for c, fs in ipairs(r.cells) do fs:SetText(values[c + 1] or "") end
+  local w = (share or 0) * (b:GetWidth() - 12)
+  r.bar:SetShown(w >= 1)
+  if w >= 1 then r.bar:SetWidth(w) end
+  r:Show()
+end
+local function endRows(b, n)
+  for i = n + 1, #(b.rows or {}) do b.rows[i]:Hide() end
+  b:SetHeight(-b.y + n * 18)
+end
+local function percent(v) return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
+
+-- the gold goal: the amount typed, the bar, what's left and the time it takes
+local function buildGoal(page)
+  local b = block(page, L.SEC_GOAL)
+  summary.goal = b
+  b:Line(L.GOAL_AMOUNT, 24)
+  local box = CreateFrame("EditBox", nil, b, "InputBoxTemplate")
+  box:SetSize(76, 20)
+  box:SetPoint("TOPRIGHT", -30, -23)
+  box:SetAutoFocus(false)
+  box:SetNumeric(true)
+  box:SetMaxLetters(6)
+  box:SetJustifyH("RIGHT")
+  box:SetTextInsets(0, 6, 0, 0)
+  local coin = S.Text(b, "GameFontHighlight")
+  coin:SetPoint("LEFT", box, "RIGHT", 4, 0)
+  coin:SetText("|TInterface\\MoneyFrame\\UI-GoldIcon:14:14|t")
+  local function show() box:SetText(ns.char.goal and tostring(math.floor(ns.char.goal / 10000)) or "") end
+  box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  box:SetScript("OnEscapePressed", function(self) show(); self:ClearFocus() end)
+  box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+  box:SetScript("OnEditFocusLost", function(self)
+    self:HighlightText(0, 0)
+    ns.SetGoal((tonumber(self:GetText()) or 0) * 10000)
+    show()
+  end)
+  b.box, b.show = box, show
+  b.hint = S.Text(b, "GameFontDisableSmall")
+  b.hint:SetPoint("TOPLEFT", 12, b.y)
+  b.hint:SetText(L.GOAL_HINT)
+  b.hintH = -b.y + 16
+  -- shown with a goal
+  local d = CreateFrame("Frame", nil, b)
+  d:SetPoint("TOPLEFT", 0, b.y)
+  d:SetPoint("TOPRIGHT", 0, b.y)
+  d:SetHeight(102)
+  b.detail, b.detailH = d, -b.y + 102
+  d.bar = ns.CreateGoalBar(d, 18)
+  d.bar:SetPoint("TOPLEFT", 12, -2)
+  d.bar:SetPoint("TOPRIGHT", -12, -2)
+  d.pct = S.Text(d.bar, "GameFontHighlightSmall", "CENTER")
+  d.pct:SetPoint("CENTER", 0, 1)
+  _, d.have = line(d, -26, L.GOAL_HAVE)
+  _, d.loot = line(d, -44, L.GOAL_LOOT)
+  _, d.left = line(d, -62, L.GOAL_LEFT)
+  _, d.time = line(d, -82, L.GOAL_TIME)
+  d.time:SetFontObject(S.Font("GameFontNormal"))
+end
+
+local function paintGoal(st)
+  local b = summary.goal
+  if not b.box:HasFocus() then b.show() end
+  local g = ns.GoalStats(st)
+  b.hint:SetShown(not g)
+  b.detail:SetShown(g ~= nil)
+  b:SetHeight(g and b.detailH or b.hintH)
+  if not g then return end
+  local d = b.detail
+  d.bar:Set(g)
+  d.pct:SetText(("%d%%"):format(math.floor(math.min(1, g.money / g.goal) * 100)))
+  d.have:SetText(ns.Coins(g.money))
+  d.loot:SetText(ns.Coins(g.loot, true))
+  d.left:SetText(ns.Coins(g.reached and 0 or g.left, true))
+  d.time:SetText(ns.GoalTime(g))
+end
+
+local function paintSources(st)
+  local b = summary.sources
+  local list = ns.SourceList(ns.SourceValues(st), st.secs)
+  if #list == 0 then
+    figureRow(b, 1, { "|cffa0a0a0" .. L.NO_LOOT .. "|r" })
+    return endRows(b, 1)
+  end
+  figureRow(b, 1, { "|cffffd100" .. L.COL_SOURCE .. "|r", "|cffffd100" .. L.COL_SHARE .. "|r", "|cffffd100" .. L.COL_TOTAL .. "|r",
+    "|cffffd100" .. L.HIST_GPH .. "|r" })
+  for i, e in ipairs(list) do
+    figureRow(b, i + 1, { e.label, percent(e.share), ns.Coins(e.value, true), e.gph and ns.Coins(e.gph, true) or "-" }, e.share)
+  end
+  endRows(b, #list + 1)
+end
+
+local function paintSpends()
+  local b = summary.spends
+  local s = ns.Session()
+  local list = ns.SpendList(s and s.spends)
+  if #list == 0 then
+    figureRow(b, 1, { "|cffa0a0a0" .. L.SPEND_NONE .. "|r" })
+    return endRows(b, 1)
+  end
+  for i, e in ipairs(list) do figureRow(b, i, { e.label, percent(e.share), "", ns.Coins(e.value) }, e.share) end
+  endRows(b, #list)
+end
+
 local function buildSummary(page)
   page = scrolled(page)
-  local root = page
-  local y = -6
-  section(page, y, L.SEC_SESSION); y = y - 26
-  summary.timeL, summary.time = line(page, y, L.PLAYTIME); y = y - 20
-  summary.earnedL, summary.earned = line(page, y, L.GOLD_LOOTED); y = y - 20
-  summary.itemsL, summary.items = line(page, y, L.ITEMS_VALUE); y = y - 20
-  summary.spentL, summary.spent = line(page, y, L.SPENT); y = y - 22
-  summary.totalL, summary.total = line(page, y, L.TOTAL)
+  summary.root = page
+  local b = block(page, L.SEC_SESSION)
+  summary.timeL, summary.time = b:Line(L.PLAYTIME)
+  summary.earnedL, summary.earned = b:Line(L.GOLD_LOOTED)
+  summary.itemsL, summary.items = b:Line(L.ITEMS_VALUE)
+  summary.spentL, summary.spent = b:Line(L.SPENT, 22)
+  summary.totalL, summary.total = b:Line(L.TOTAL)
   summary.totalL:SetFontObject(S.Font("GameFontNormalLarge"))
   summary.total:SetFontObject(S.Font("GameFontNormalLarge"))
-  y = y - 30
 
-  section(page, y, L.SEC_RATE); y = y - 26
-  summary.nowL, summary.now = line(page, y, "")
+  b = block(page, L.SEC_RATE)
+  summary.nowL, summary.now = b:Line("", 22)
   summary.nowL:SetFontObject(S.Font("GameFontNormal"))
   summary.now:SetFontObject(S.Font("GameFontNormalLarge"))
-  y = y - 22
-  summary.avgL, summary.avg = line(page, y, L.GPH_AVG); y = y - 28
+  summary.avgL, summary.avg = b:Line(L.GPH_AVG)
 
-  section(page, y, L.SEC_FORECAST); y = y - 26
-  summary.hourL, summary.hour = line(page, y, ""); y = y - 20
-  summary.sessL, summary.sess = line(page, y, ""); y = y - 18
-  local note = S.Text(page, "GameFontDisableSmall")
-  note:SetPoint("TOPLEFT", 12, y)
-  note:SetPoint("TOPRIGHT", -12, y)
-  note:SetText(L.FORECAST_NOTE)
-  y = y - 22
+  buildGoal(page)
 
-  section(page, y, L.SEC_PRICES); y = y - 26
-  summary.vendorL, summary.vendor = line(page, y, L.VENDOR_VALUE); y = y - 20
-  summary.ahL, summary.ah = line(page, y, L.AH_VALUE); y = y - 20
-  summary.deL, summary.de = line(page, y, L.DE_VALUE); y = y - 20
-  summary.bestL, summary.best = line(page, y, L.BEST_VALUE); y = y - 20
-  summary.staleL, summary.stale = line(page, y, L.STALE_LINE); y = y - 20
-  summary.atorL, summary.ator = line(page, y, L.AUCTIONATOR); y = y - 30
+  b = block(page, L.SEC_FORECAST)
+  summary.hourL, summary.hour = b:Line("")
+  summary.sessL, summary.sess = b:Line("", 18)
+  local note = b:Line(L.FORECAST_NOTE, 16)
+  note:SetFontObject(S.Font("GameFontDisableSmall"))
+  note:SetPoint("RIGHT", -12, 0)
 
-  section(page, y, L.SEC_PICK); y = y - 26
-  summary.picksL, summary.picks = line(page, y, L.PICKS); y = y - 20
-  summary.pickGoldL, summary.pickGold = line(page, y, L.PICK_GOLD); y = y - 20
-  summary.pickItemsL, summary.pickItems = line(page, y, L.PICK_ITEMS); y = y - 20
-  summary.pickAvgL, summary.pickAvg = line(page, y, L.PICK_AVG); y = y - 30
+  summary.sources = block(page, L.SEC_SOURCES)
+  summary.spends = block(page, L.SEC_SPENDS)
 
-  section(page, y, L.SEC_BOXES); y = y - 26
-  summary.boxLootedL, summary.boxLooted = line(page, y, L.BOX_LOOTED); y = y - 20
-  summary.boxOpenedL, summary.boxOpened = line(page, y, L.BOX_OPENED); y = y - 20
-  summary.boxGotL, summary.boxGot = line(page, y, L.BOX_GOT); y = y - 20
-  summary.boxAvgL, summary.boxAvg = line(page, y, L.BOX_AVG); y = y - 20
-  root:SetHeight(-y + 10)
+  b = block(page, L.SEC_PRICES)
+  summary.vendorL, summary.vendor = b:Line(L.VENDOR_VALUE)
+  summary.ahL, summary.ah = b:Line(L.AH_VALUE)
+  summary.deL, summary.de = b:Line(L.DE_VALUE)
+  summary.bestL, summary.best = b:Line(L.BEST_VALUE)
+  summary.staleL, summary.stale = b:Line(L.STALE_LINE)
+  summary.atorL, summary.ator = b:Line(L.AUCTIONATOR)
+
+  b = block(page, L.SEC_PICK)
+  summary.picksL, summary.picks = b:Line(L.PICKS)
+  summary.pickGoldL, summary.pickGold = b:Line(L.PICK_GOLD)
+  summary.pickItemsL, summary.pickItems = b:Line(L.PICK_ITEMS)
+  summary.pickAvgL, summary.pickAvg = b:Line(L.PICK_AVG)
+
+  b = block(page, L.SEC_BOXES)
+  summary.boxLootedL, summary.boxLooted = b:Line(L.BOX_LOOTED)
+  summary.boxOpenedL, summary.boxOpened = b:Line(L.BOX_OPENED)
+  summary.boxGotL, summary.boxGot = b:Line(L.BOX_GOT)
+  summary.boxAvgL, summary.boxAvg = b:Line(L.BOX_AVG)
 end
 
 local function paintSummary()
@@ -246,6 +404,11 @@ local function paintSummary()
   summary.boxGot:SetText(ns.Coins(st.boxGold + st.boxItems, true) .. "  |cffa0a0a0(" .. ns.Coins(st.boxGold, true) .. " + "
     .. L.ITEMS_COUNT:format(st.boxCount) .. ")|r")
   summary.boxAvg:SetText(st.boxOpened > 0 and ns.Coins((st.boxGold + st.boxItems) / st.boxOpened) or "-")
+
+  paintGoal(st)
+  paintSources(st)
+  paintSpends()
+  layBlocks()
 end
 
 -- loot page
@@ -461,6 +624,7 @@ local function buildOptions(page)
   check(L.OPT_PICK, "pickMark", function() if ns.UpdatePickMark then ns.UpdatePickMark() end end)
   check(L.OPT_LOGIN, "newOnLogin")
   check(L.OPT_SELL_BAGS, "sellBagsOnly")
+  check(L.OPT_JUNK, "sellJunk")
   local stale = S.Stepper(page, L.OPT_STALE, function() return L.DAYS:format(ns.db.staleDays) end, function(d)
     ns.SetOpt("staleDays", math.max(1, math.min(21, ns.db.staleDays + d)))
   end)

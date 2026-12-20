@@ -41,6 +41,7 @@ end
 function ns.OnBoxDeleted(id)
   local s = ns.Session()
   if s and (s.items[id] or 0) > 0 then
+    ns.DropSource(id)
     s.items[id] = s.items[id] - 1
     if s.items[id] <= 0 then s.items[id] = nil end
   end
@@ -87,6 +88,7 @@ ev:SetScript("OnEvent", function(_, event)
     s.boxes.opened = s.boxes.opened + 1
     -- the box itself no longer counts as an item: what comes out of it does
     if (s.items[current.id] or 0) > 0 then
+      ns.DropSource(current.id)
       s.items[current.id] = s.items[current.id] - 1
       if s.items[current.id] <= 0 then s.items[current.id] = nil end
     end

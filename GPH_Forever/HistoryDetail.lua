@@ -6,6 +6,7 @@ local L, S = ns.L, ns.Skin
 
 local LOOT_COLS = { -350, -266, -182, -94, -4 }
 local RUN_COLS = { -250, -150, -4 }
+local SRC_COLS = { -250, -120, -4 }
 local GAINS = { { "loot", "GAIN_LOOT" }, { "quest", "GAIN_QUEST" }, { "pickpocket", "GAIN_PICK" }, { "box", "GAIN_BOX" },
   { "other", "GAIN_OTHER" } }
 
@@ -74,7 +75,7 @@ function ns.BuildHistoryDetail(tab, onBack)
   d.curve:SetPoint("TOPRIGHT", -6, -58)
 
   -- pools, filled again at each paint
-  local pools = { sec = {}, line = {}, run = {}, lhead = {}, loot = {} }
+  local pools = { sec = {}, line = {}, src = {}, run = {}, lhead = {}, loot = {} }
   local used
   local function take(kind, make)
     used[kind] = used[kind] + 1
@@ -137,7 +138,7 @@ function ns.BuildHistoryDetail(tab, onBack)
   function d:Paint()
     local h = self.entry
     if not h then return end
-    used = { sec = 0, line = 0, run = 0, lhead = 0, loot = 0 }
+    used = { sec = 0, line = 0, src = 0, run = 0, lhead = 0, loot = 0 }
     local dayFmt = date("%d/%m/%Y %H:%M", h.started or 0)
     local sameDay = date("%d%m%Y", h.started or 0) == date("%d%m%Y", h.ended or 0)
     self.title:SetText(L.HIST_DETAIL_TITLE:format(dayFmt, date(sameDay and "%H:%M" or "%d/%m %H:%M", h.ended or 0)))
@@ -172,6 +173,25 @@ function ns.BuildHistoryDetail(tab, onBack)
     if (h.spent or 0) > 0 then y = line(y, L.SPENT, ns.Coins(h.spent)) end
     y = line(y, "|cffffd100" .. L.TOTAL .. "|r", ns.Coins(h.total))
     y = y - 6
+
+    -- each source's part
+    local sources = ns.SourceList(h.sources, h.secs)
+    if #sources > 0 then
+      y = section(y, L.SEC_SOURCES)
+      for _, e in ipairs(sources) do
+        y = cols(y, "src", SRC_COLS, "GameFontHighlight", { e.label, ("%d%%"):format(math.floor(e.share * 100 + 0.5)),
+          ns.Coins(e.value, true), e.gph and ns.Coins(e.gph, true) or "-" })
+      end
+      y = y - 6
+    end
+
+    -- spending
+    local spends = ns.SpendList(h.spends)
+    if #spends > 0 then
+      y = section(y, L.SEC_SPENDS)
+      for _, e in ipairs(spends) do y = line(y, e.label, ns.Coins(e.value)) end
+      y = y - 6
+    end
 
     -- pickpocketing
     if (h.picks or 0) > 0 then

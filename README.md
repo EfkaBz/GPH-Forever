@@ -31,6 +31,10 @@ GPH Forever counts the gold and the items you loot while you farm, prices every 
 ### Features
 
 - **Summary:** play time, gold looted, items value, spending, total, current GPH (over the last minutes) and session average, with forecasts for the current hour and for the end of the planned session.
+- **GPH by source:** how much of your GPH comes from creatures, chests, mining, herbalism, skinning, fishing, pickpocketing, lockboxes and quests.
+- **Spending:** repairs, merchant purchases, training, flights, auction house and mail, each with its share.
+- **Gold goal:** set an amount to reach; a bar shows your gold and the loot still to sell, with the play time left at your current GPH.
+- **Grey items:** can be sold automatically when a merchant opens (off by default, hold Shift to skip).
 - **Loot:** every looted item with its vendor price, auction price and the most profitable choice. The auction house cut can be deducted, and prices older than a few days are flagged so you know when to scan again.
 - **Disenchanting:** an estimate of what disenchanting each item is worth, from the usual Classic results and the materials' auction prices. Items can be counted at their disenchant value when it's higher.
 - **Sell:** what to post at the auction house, what to disenchant, what to sell to a vendor and which boxes to open, with the total you can expect.
@@ -58,6 +62,7 @@ Copy the `GPH_Forever` folder into `Interface\AddOns`, then restart the game. Ty
 | `/gph mini` | Show or hide the mini window |
 | `/gph pause` | Pause or resume the session |
 | `/gph reset` | Start a new session (the current one goes to the history) |
+| `/gph goal 100` | Set a gold goal (0 removes it) |
 | `/gph version on\|off` | New version alert |
 
 `/gphforever` works too.
@@ -69,6 +74,10 @@ GPH Forever compte l'or et les objets que vous ramassez en farmant, estime chaqu
 ### Fonctionnalités
 
 - **Résumé :** temps de jeu, or ramassé, valeur des objets, dépenses, total, GPH actuel (sur les dernières minutes) et moyen de la session, avec des prévisions pour l'heure en cours et la fin de la session prévue.
+- **GPH par source :** ce que rapportent les créatures, les coffres, le minage, l'herboristerie, le dépeçage, la pêche, le vol à la tire, les boîtes verrouillées et les quêtes.
+- **Dépenses :** réparations, achats, entraîneurs, vols, hôtel des ventes et courrier, chacun avec sa part.
+- **Objectif d'or :** fixez un montant à atteindre ; une barre montre votre or et le butin encore à vendre, avec le temps de jeu restant au GPH actuel.
+- **Objets gris :** vente automatique à l'ouverture d'un marchand (désactivée par défaut, Maj pour l'éviter).
 - **Butin :** chaque objet ramassé avec son prix marchand, son prix HdV et le choix le plus rentable. La taxe de l'hôtel des ventes peut être déduite, et les prix trop anciens sont signalés pour savoir quand refaire un scan.
 - **Désenchantement :** une estimation de ce que rapporte le désenchantement de chaque objet, d'après les résultats habituels de Classic et le prix HdV des composants. Les objets peuvent être comptés à leur valeur de désenchantement quand elle est plus élevée.
 - **Vente :** ce qu'il faut mettre à l'HdV, désenchanter, vendre au marchand et les boîtes à ouvrir, avec le gain total attendu.
@@ -96,6 +105,7 @@ Copiez le dossier `GPH_Forever` dans `Interface\AddOns`, puis relancez le jeu. T
 | `/gph mini` | Affiche ou masque la mini fenêtre |
 | `/gph pause` | Met en pause ou reprend la session |
 | `/gph reset` | Démarre une nouvelle session (la session en cours part dans l'historique) |
+| `/gph goal 100` | Fixe un objectif d'or (0 le supprime) |
 | `/gph version on\|off` | Alerte de nouvelle version |
 
 `/gphforever` marche aussi.

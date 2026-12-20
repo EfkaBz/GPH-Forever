@@ -24,6 +24,7 @@ local DEFAULTS = {
   showMini = true,
   autoMini = true,      -- open the mini window when entering a dungeon or raid
   pickMark = true,      -- rogues: a red X on targets already pickpocketed
+  sellJunk = false,     -- sell the grey items when a merchant opens
   staleDays = 3,        -- auction prices older than this are flagged
   sellBagsOnly = true,  -- the sell list only shows what's still in the bags
   graphBlock = 0,       -- graph bars: minutes per bar (0: automatic)
@@ -91,6 +92,7 @@ local function newSession()
   return { started = time(), secs = 0, earned = 0, spent = 0, gains = {}, spends = {}, items = {}, events = {},
     samples = {},                               -- { t = play time, v = total } every minute, for the graph
     picks = 0, pickGold = 0, pickItems = {},    -- pickpocketing
+    sources = {},                               -- { [source] = { gold, items } }, see Sources.lua
     boxes = { looted = 0, opened = 0, gold = 0, items = {} }, -- lockboxes and junkboxes
   }
 end
@@ -410,7 +412,8 @@ function ns.Reset(silent)
         loot = CopyTable(s.items), gains = CopyTable(s.gains), vendor = st.vendor, auction = st.auction,
         picks = st.picks, pickGold = st.pickGold, pickItems = st.pickItems, pickCount = st.pickCount,
         boxLooted = st.boxLooted, boxOpened = st.boxOpened, boxGold = st.boxGold, boxItems = st.boxItems,
-        peak = ns.PeakRate and ns.PeakRate(s, st) or nil, curve = CopyTable(s.samples or {}) })
+        peak = ns.PeakRate and ns.PeakRate(s, st) or nil, curve = CopyTable(s.samples or {}),
+        spends = CopyTable(s.spends), sources = ns.SourceValues(st) })
       for i = #ns.char.history, HISTORY_KEPT + 1, -1 do ns.char.history[i] = nil end
     end
   end
@@ -437,6 +440,7 @@ local function shown(name) local f = _G[name] return f and f.IsShown and f:IsSho
 local function ignoredGain()
   if shown("TradeFrame") or shown("GuildBankFrame") then return true end
   if shown("MerchantFrame") or shown("MailFrame") then return true end
+  if just("merchant", 1) and not looting then return true end -- (the last sale, paid as the window closes)
   if shown("AuctionHouseFrame") or shown("AuctionFrame") then return true end
   return false
 end
@@ -513,6 +517,7 @@ local function onMoney()
         s.earned = s.earned + d
         s.gains[k] = (s.gains[k] or 0) + d
         addEvent({ c = d })
+        ns.AddSource(k, d)
         local r = ns.char.run
         if r then
           r.earned = r.earned + d
@@ -527,6 +532,7 @@ local function onMoney()
     end
   end
   last = m
+  ns.CheckGoal()
   ns.Refresh()
 end
 
@@ -558,6 +564,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
     end
     ns.WatchAuctionator()
     ns.Print(ns.R("LOADED"))
+    ns.CheckGoal()
   elseif event == "PLAYER_ENTERING_WORLD" then
     local login, reload = ...
     if login and not reload and ns.db.newOnLogin then ns.Reset(true) end
@@ -576,6 +583,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
     if not id then return end
     s.items[id] = (s.items[id] or 0) + qty
     addEvent({ id = id, n = qty })
+    ns.AddSource("loot", 0, id, qty)
     local ctx = ns.LootContext()
     if ctx == "pick" then add(s.pickItems, id, qty)
     elseif ctx == "box" then
@@ -597,6 +605,8 @@ ev:SetScript("OnEvent", function(_, event, ...)
   elseif event == "LOOT_CLOSED" then
     looting = false
     recent.lootclosed = GetTime()
+  elseif event == "MERCHANT_CLOSED" then
+    recent.merchant = GetTime()
   elseif event == "QUEST_TURNED_IN" then
     recent.quest = GetTime()
   elseif event == "CHAT_MSG_SYSTEM" then
@@ -619,7 +629,8 @@ end)
 ev:RegisterEvent("ADDON_LOADED")
 ev:RegisterEvent("PLAYER_LOGIN")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_MONEY", "CHAT_MSG_LOOT", "PLAYER_LOGOUT", "PLAYER_FLAGS_CHANGED",
-  "GET_ITEM_INFO_RECEIVED", "CHAT_MSG_MONEY", "CHAT_MSG_SYSTEM", "LOOT_OPENED", "LOOT_READY", "LOOT_CLOSED", "QUEST_TURNED_IN" }) do
+  "GET_ITEM_INFO_RECEIVED", "CHAT_MSG_MONEY", "CHAT_MSG_SYSTEM", "LOOT_OPENED", "LOOT_READY", "LOOT_CLOSED", "QUEST_TURNED_IN",
+  "MERCHANT_CLOSED" }) do
   pcall(ev.RegisterEvent, ev, e)
 end
 
@@ -695,6 +706,9 @@ SlashCmdList.GPHFOREVER = function(msg)
     if ns.PickDebug then ns.PickDebug() end
   elseif msg == "pause" then
     ns.TogglePause()
+  elseif msg == "goal" then
+    local gold = tonumber(arg)
+    if gold then ns.SetGoal(gold * 10000) elseif ns.OpenTab then ns.OpenTab("summary") end
   elseif msg == "reset" then
     ns.Reset()
   else
